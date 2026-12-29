@@ -1,0 +1,565 @@
+{
+  "negative_controls": [
+    {
+      "case": "raise_target",
+      "description": "certify() rejects target raised to 0.2780 (production bound also strictly < 0.2780)",
+      "error": "Certification failed: certified lower bound < target (0.2706391634 < 0.2780000000)",
+      "expected_match": "certified lower bound < target",
+      "production_C_total_lo": "0.2764107204",
+      "rejected": true
+    },
+    {
+      "case": "two_blossom_crossing",
+      "description": "Omitted 2-blossom crossing guard on 6-point dual-triple cloud",
+      "error": "Two-blossom crossing edge violated on (0,3): lhs=649/40 > dist=13",
+      "expected_match": "Two-blossom crossing edge violated",
+      "rejected": true
+    },
+    {
+      "case": "overlapping_blossom",
+      "description": "Overlapping 3-sets (0,1,2) and (1,2,3) violate disjointness",
+      "error": "Blossom disjointness violated: overlapping 3-sets",
+      "expected_match": "Blossom disjointness violated",
+      "rejected": true
+    },
+    {
+      "case": "bad_a",
+      "description": "Invalid parameter a = 1 outside (0, 1)",
+      "error": "a must lie strictly in (0, 1)",
+      "expected_match": "a must lie strictly in (0, 1)",
+      "rejected": true
+    },
+    {
+      "case": "bad_b0",
+      "description": "Invalid cap b0 = a outside (0, a)",
+      "error": "b0 must lie strictly in (0, a)",
+      "expected_match": "b0 must lie strictly in (0, a)",
+      "rejected": true
+    },
+    {
+      "case": "neg_grid",
+      "description": "Negative grid size nx_base = -1 under -O",
+      "error": "grid too small",
+      "expected_match": "grid too small",
+      "rejected": true
+    },
+    {
+      "case": "flip_cut_sign",
+      "description": "Corrupted v_lo > B0_hi geometric invariant violation",
+      "error": "Geometric invariant violated: v_lo > B0_hi",
+      "expected_match": "v_lo > B0_hi",
+      "rejected": true
+    },
+    {
+      "case": "corrupt_f52_table",
+      "description": "Perturbed f52 lookup table entry F52_hi[10]",
+      "error": "f52 table hi invariant violated at k=10",
+      "expected_match": "f52 table hi invariant violated",
+      "rejected": true
+    },
+    {
+      "case": "corrupt_f72_table",
+      "description": "Perturbed f72 lookup table entry F72_lo[10]",
+      "error": "f72 table lo invariant violated at k=10",
+      "expected_match": "f72 table lo invariant violated",
+      "rejected": true
+    },
+    {
+      "case": "corrupt_f92_table",
+      "description": "Perturbed f92 lookup table entry F92_hi[10]",
+      "error": "f92 table hi invariant violated at k=10",
+      "expected_match": "f92 table hi invariant violated",
+      "rejected": true
+    },
+    {
+      "case": "corrupt_asin_table",
+      "description": "Perturbed arcsin lookup table endpoint v=1/2",
+      "error": "Arcsin table invariant violated at endpoint v=1/2",
+      "expected_match": "Arcsin table invariant violated at endpoint",
+      "rejected": true
+    },
+    {
+      "case": "corrupt_cos_table",
+      "description": "Order-preserving value shift (-50 on both C_lo[64], C_hi[64])",
+      "error": "Cos node value check failed at k=64",
+      "expected_match": "Cos node value check failed",
+      "rejected": true
+    },
+    {
+      "case": "corrupt_packing_cap",
+      "description": "Forced packing cap K_hi = 1 below deterministic bound",
+      "error": "Packing cap invariant violated: K_hi=1",
+      "expected_match": "Packing cap invariant violated",
+      "rejected": true
+    },
+    {
+      "case": "corrupt_bonf3_poly",
+      "description": "Zeroed c3 with c2 > 1/K violating degree-3 Bonferroni polynomial",
+      "error": "Bonf3 polynomial invariant violated at N=5 (K=5): c2=21/100, c3=0, val=1/5 > 0",
+      "expected_match": "Bonf3 polynomial invariant violated",
+      "rejected": true
+    },
+    {
+      "case": "cos_sin_exact_gt_pi",
+      "description": "cos_sin_exact_fp rejects ceil(pi*S) > floor(pi*S) where sin < 0",
+      "error": "angle out of range [0, floor(pi*S)] for cos_sin_exact_fp",
+      "expected_match": "angle out of range",
+      "rejected": true
+    }
+  ],
+  "positive_controls": [
+    {
+      "case": "empty_geometry_guards",
+      "description": "Disjoint / zero-radius 2D slabs, strips, and pi-clamped band polygons return exact 0",
+      "passed": true
+    },
+    {
+      "case": "coarse_baseline_pass",
+      "coarse_C_total_lo": "0.2706391634",
+      "description": "Unmodified coarse grid passes against target 0.2600 (non-vacuity baseline)",
+      "passed": true
+    }
+  ],
+  "prior_records": {
+    "live_main_continuum_limit": "0.27381",
+    "live_main_exact_rational": "68848456021124329303/251658240000000000000",
+    "live_main_headline": "0.27357*",
+    "live_main_ref": "[Eri2026-MM]",
+    "optimizationproblems_head": "493c2489c7ae6dd56f355bd0479dca263d648c72",
+    "v1_continuum_limit": "0.2748355",
+    "v1_zero_float_record": "0.2745041131"
+  },
+  "problem": "C_113a",
+  "result": {
+    "a": "17/20",
+    "b0": "1/2",
+    "bonf3_slices": [
+      {
+        "K_hi": 5,
+        "M2_lo": "0.0000095063",
+        "M3_hi": "0.0000054341",
+        "c2": "1/2",
+        "c3": "1/6",
+        "gain_lo": "0.0000038475",
+        "x0": "1/72",
+        "x1": "1/36"
+      },
+      {
+        "K_hi": 5,
+        "M2_lo": "0.0000852764",
+        "M3_hi": "0.0000507431",
+        "c2": "1/2",
+        "c3": "1/6",
+        "gain_lo": "0.0000341810",
+        "x0": "1/36",
+        "x1": "1/18"
+      },
+      {
+        "K_hi": 5,
+        "M2_lo": "0.0001884957",
+        "M3_hi": "0.0001036380",
+        "c2": "1/2",
+        "c3": "1/6",
+        "gain_lo": "0.0000769748",
+        "x0": "1/18",
+        "x1": "1/12"
+      },
+      {
+        "K_hi": 5,
+        "M2_lo": "0.0002907335",
+        "M3_hi": "0.0001598231",
+        "c2": "1/2",
+        "c3": "1/6",
+        "gain_lo": "0.0001187296",
+        "x0": "1/12",
+        "x1": "1/9"
+      },
+      {
+        "K_hi": 6,
+        "M2_lo": "0.0003891589",
+        "M3_hi": "0.0002282215",
+        "c2": "1/2",
+        "c3": "1/6",
+        "gain_lo": "0.0001565425",
+        "x0": "1/9",
+        "x1": "5/36"
+      },
+      {
+        "K_hi": 6,
+        "M2_lo": "0.0004874909",
+        "M3_hi": "0.0003016469",
+        "c2": "1/2",
+        "c3": "1/6",
+        "gain_lo": "0.0001934709",
+        "x0": "5/36",
+        "x1": "1/6"
+      },
+      {
+        "K_hi": 6,
+        "M2_lo": "0.0002369376",
+        "M3_hi": "0.0001292188",
+        "c2": "1/2",
+        "c3": "1/6",
+        "gain_lo": "0.0000969323",
+        "x0": "1/6",
+        "x1": "8/45"
+      },
+      {
+        "K_hi": 6,
+        "M2_lo": "0.0002542526",
+        "M3_hi": "0.0001430455",
+        "c2": "1/2",
+        "c3": "1/6",
+        "gain_lo": "0.0001032854",
+        "x0": "8/45",
+        "x1": "17/90"
+      },
+      {
+        "K_hi": 7,
+        "M2_lo": "0.0002718195",
+        "M3_hi": "0.0001579833",
+        "c2": "1/2",
+        "c3": "1/6",
+        "gain_lo": "0.0001095792",
+        "x0": "17/90",
+        "x1": "1/5"
+      },
+      {
+        "K_hi": 7,
+        "M2_lo": "0.0002899216",
+        "M3_hi": "0.0001742263",
+        "c2": "1/2",
+        "c3": "1/6",
+        "gain_lo": "0.0001159231",
+        "x0": "1/5",
+        "x1": "19/90"
+      },
+      {
+        "K_hi": 7,
+        "M2_lo": "0.0003083888",
+        "M3_hi": "0.0001916592",
+        "c2": "1/2",
+        "c3": "1/6",
+        "gain_lo": "0.0001222512",
+        "x0": "19/90",
+        "x1": "2/9"
+      },
+      {
+        "K_hi": 7,
+        "M2_lo": "0.0003278246",
+        "M3_hi": "0.0002107150",
+        "c2": "1/2",
+        "c3": "1/6",
+        "gain_lo": "0.0001287931",
+        "x0": "2/9",
+        "x1": "7/30"
+      },
+      {
+        "K_hi": 7,
+        "M2_lo": "0.0003479613",
+        "M3_hi": "0.0002312157",
+        "c2": "1/2",
+        "c3": "1/6",
+        "gain_lo": "0.0001354447",
+        "x0": "7/30",
+        "x1": "11/45"
+      },
+      {
+        "K_hi": 7,
+        "M2_lo": "0.0003687389",
+        "M3_hi": "0.0002534847",
+        "c2": "1/2",
+        "c3": "1/6",
+        "gain_lo": "0.0001421220",
+        "x0": "11/45",
+        "x1": "23/90"
+      },
+      {
+        "K_hi": 7,
+        "M2_lo": "0.0003904982",
+        "M3_hi": "0.0002774822",
+        "c2": "1/2",
+        "c3": "1/6",
+        "gain_lo": "0.0001490021",
+        "x0": "23/90",
+        "x1": "4/15"
+      },
+      {
+        "K_hi": 8,
+        "M2_lo": "0.0004128707",
+        "M3_hi": "0.0003036624",
+        "c2": "1/2",
+        "c3": "1/6",
+        "gain_lo": "0.0001558249",
+        "x0": "4/15",
+        "x1": "5/18"
+      },
+      {
+        "K_hi": 8,
+        "M2_lo": "0.0004362068",
+        "M3_hi": "0.0003317760",
+        "c2": "1/2",
+        "c3": "1/6",
+        "gain_lo": "0.0001628074",
+        "x0": "5/18",
+        "x1": "13/45"
+      },
+      {
+        "K_hi": 8,
+        "M2_lo": "0.0004601455",
+        "M3_hi": "0.0003623113",
+        "c2": "1/2",
+        "c3": "1/6",
+        "gain_lo": "0.0001696875",
+        "x0": "13/45",
+        "x1": "3/10"
+      },
+      {
+        "K_hi": 8,
+        "M2_lo": "0.0004847728",
+        "M3_hi": "0.0003951517",
+        "c2": "1/2",
+        "c3": "1/6",
+        "gain_lo": "0.0001765278",
+        "x0": "3/10",
+        "x1": "14/45"
+      },
+      {
+        "K_hi": 8,
+        "M2_lo": "0.0005102860",
+        "M3_hi": "0.0004306587",
+        "c2": "1/2",
+        "c3": "1/6",
+        "gain_lo": "0.0001833666",
+        "x0": "14/45",
+        "x1": "29/90"
+      },
+      {
+        "K_hi": 9,
+        "M2_lo": "0.0005360340",
+        "M3_hi": "0.0004689186",
+        "c2": "1/2",
+        "c3": "1/6",
+        "gain_lo": "0.0001898639",
+        "x0": "29/90",
+        "x1": "1/3"
+      },
+      {
+        "K_hi": 9,
+        "M2_lo": "0.0005622103",
+        "M3_hi": "0.0005101201",
+        "c2": "1/2",
+        "c3": "1/6",
+        "gain_lo": "0.0001960851",
+        "x0": "1/3",
+        "x1": "31/90"
+      },
+      {
+        "K_hi": 9,
+        "M2_lo": "0.0005891224",
+        "M3_hi": "0.0005606878",
+        "c2": "1/2",
+        "c3": "1/6",
+        "gain_lo": "0.0002011132",
+        "x0": "31/90",
+        "x1": "16/45"
+      },
+      {
+        "K_hi": 9,
+        "M2_lo": "0.0006164693",
+        "M3_hi": "0.0006079812",
+        "c2": "1/2",
+        "c3": "1/6",
+        "gain_lo": "0.0002069044",
+        "x0": "16/45",
+        "x1": "11/30"
+      },
+      {
+        "K_hi": 10,
+        "M2_lo": "0.0006441104",
+        "M3_hi": "0.0006583412",
+        "c2": "21/50",
+        "c3": "13/150",
+        "gain_lo": "0.0002134701",
+        "x0": "11/30",
+        "x1": "17/45"
+      },
+      {
+        "K_hi": 10,
+        "M2_lo": "0.0006719434",
+        "M3_hi": "0.0007123762",
+        "c2": "21/50",
+        "c3": "13/150",
+        "gain_lo": "0.0002204769",
+        "x0": "17/45",
+        "x1": "7/18"
+      },
+      {
+        "K_hi": 10,
+        "M2_lo": "0.0006999149",
+        "M3_hi": "0.0007700891",
+        "c2": "21/50",
+        "c3": "13/150",
+        "gain_lo": "0.0002272232",
+        "x0": "7/18",
+        "x1": "2/5"
+      },
+      {
+        "K_hi": 11,
+        "M2_lo": "0.0007277028",
+        "M3_hi": "0.0008314981",
+        "c2": "21/50",
+        "c3": "13/150",
+        "gain_lo": "0.0002335720",
+        "x0": "2/5",
+        "x1": "37/90"
+      },
+      {
+        "K_hi": 11,
+        "M2_lo": "0.0007553078",
+        "M3_hi": "0.0008967759",
+        "c2": "21/50",
+        "c3": "13/150",
+        "gain_lo": "0.0002395087",
+        "x0": "37/90",
+        "x1": "19/45"
+      },
+      {
+        "K_hi": 11,
+        "M2_lo": "0.0007825408",
+        "M3_hi": "0.0009660628",
+        "c2": "21/50",
+        "c3": "13/150",
+        "gain_lo": "0.0002449417",
+        "x0": "19/45",
+        "x1": "13/30"
+      },
+      {
+        "K_hi": 12,
+        "M2_lo": "0.0008091335",
+        "M3_hi": "0.0010392105",
+        "c2": "21/50",
+        "c3": "13/150",
+        "gain_lo": "0.0002497711",
+        "x0": "13/30",
+        "x1": "4/9"
+      },
+      {
+        "K_hi": 12,
+        "M2_lo": "0.0008349928",
+        "M3_hi": "0.0011165428",
+        "c2": "21/50",
+        "c3": "13/150",
+        "gain_lo": "0.0002539299",
+        "x0": "4/9",
+        "x1": "41/90"
+      },
+      {
+        "K_hi": 12,
+        "M2_lo": "0.0008599968",
+        "M3_hi": "0.0011974290",
+        "c2": "21/50",
+        "c3": "13/150",
+        "gain_lo": "0.0002574214",
+        "x0": "41/90",
+        "x1": "7/15"
+      },
+      {
+        "K_hi": 13,
+        "M2_lo": "0.0008837586",
+        "M3_hi": "0.0012821469",
+        "c2": "21/50",
+        "c3": "13/150",
+        "gain_lo": "0.0002600592",
+        "x0": "7/15",
+        "x1": "43/90"
+      },
+      {
+        "K_hi": 13,
+        "M2_lo": "0.0009061821",
+        "M3_hi": "0.0013706139",
+        "c2": "41/100",
+        "c3": "2/25",
+        "gain_lo": "0.0002618855",
+        "x0": "43/90",
+        "x1": "22/45"
+      },
+      {
+        "K_hi": 14,
+        "M2_lo": "0.0009270238",
+        "M3_hi": "0.0014799593",
+        "c2": "41/100",
+        "c3": "2/25",
+        "gain_lo": "0.0002616830",
+        "x0": "22/45",
+        "x1": "1/2"
+      }
+    ],
+    "certified": true,
+    "components": {
+      "C_3disc_only_lo": "0.2740895397",
+      "C_base_only_lo": "0.2737052876",
+      "C_blossom_2d_lo": "0.0006993147",
+      "C_blossom_hybrid_lo": "0.0007578795",
+      "C_bonf2_gain_lo": "0.0005090593",
+      "C_bonf2_total_lo": "0.2745985990",
+      "C_bonf3_gain_lo": "0.0015633011",
+      "C_cut_gain_lo": "0.0003842521",
+      "C_total_lo": "0.2764107204",
+      "C_total_lo_20d": "0.27641072045034558830",
+      "C_total_lo_exact_den": "32698702945141676913100774687293539367145694275954235258494276597360664150727230764402283317994944597172454343655868890295781509865276261134639079612344686794993319805961675381178240855974048021902584731391294781370385095580320671952047225378417846437322993514168779345353377084454048838097878109107794653965774672688538630723874548377228108036985647264990653162388187709303351195839728139227822379318317898870621105469563383538513931821980608182587578916191482374314293411532319080765938977756164044777531932553239404165566153652599747618584337886011584661561544286224337794301688917816621155928611753163402062770600835605806931037245219634553320770260868715488816289307398652015848129420648479963397825889375612515724767378040352771663975882754629424696044370915242029414840931203774859968348081736743548317747160272181027947092813281480549628869317112740219727367141851428003641194561638949746957164485475780674508979083105774837830037437918717631120412185737625231213658757123845982818669764286386492677111650318292557032595899063621014059237115016324894788989433643882251153964007424000000000000000000000000",
+      "C_total_lo_exact_den_digits": 1112,
+      "C_total_lo_exact_num": "9038272038858448032271494311921903981432707290985580191942485267927348375001683896778643782492367139471403783899568004253595981942090513244628977194613453073339555670929272719466319740569676765281933927460898205844195112250759902411613862780304026195844543146853815939210227724507377622503385154315712543736015242105897781074330672923911792607362169170439139862123410884079257494591960629565859841284027556483874911654093131436046663371710626139977204568856442598791349279002476451227506704285624976150037220395097857740199084840697425988352987352156163385556124732623331936260631111837183365771030238783423174236442504697539379553922715627886116870761027467429085855980809946425643891520630671391613170690118356105196337528445241165118072236276128636364586694080055444848731091858551219057817484350821437978772468140600781082170697279802404125523156726089816924675282102829571926606593584234609089558898671255009020547303759527758297980859349837479037116101429137695466639662161139273228246904038691636855354824899031160380567574563955005913960595522978439591534733687661830916614900284434103279405873791433297",
+      "C_total_lo_exact_num_digits": 1111,
+      "C_total_lo_exact_sha256": "f68ab63fad802578d8a5d105207cfd646f79d3809c5c901a4fc4802d8effd1ba",
+      "C_vert_total_lo": "0.2756528409",
+      "I_base_hi": "0.062895907860",
+      "I_bonf2_only_lo": "0.002036237249",
+      "I_bonf3_lo": "0.006253204624",
+      "I_cut_lo": "0.001537008466",
+      "I_main_lo": "0.157717058442",
+      "bonf3_slices_upgraded": 36,
+      "bonf_K_range": [
+        5,
+        14
+      ],
+      "cut_boxes_positive": 113569,
+      "target": "0.2764000000"
+    },
+    "constants": {
+      "half_ER_exact": "1/4 = 0.25",
+      "pi_hi": "3.14159265358979323846264338327950288419716939937850",
+      "pi_lo": "3.14159265358979323846264338327950288419716939928768"
+    },
+    "grid": {
+      "blossom_hot_3d_cells": 82328,
+      "blossom_tail_2d_cells": 5632,
+      "m_vcut": 9,
+      "n1_main": 6000,
+      "ngap_b3": 2,
+      "ns_b2": 60,
+      "ns_b3_inner": 16,
+      "ns_b3_outer": 4,
+      "ns_base_inner": 640,
+      "ns_base_outer": 90,
+      "ns_cut": 76,
+      "nu_cut": 26,
+      "nx_b3_hi": 30,
+      "nx_b3_lo": 6,
+      "nx_base": 900,
+      "nx_cut": 84,
+      "sub_m2": 4
+    },
+    "timings_ms": {
+      "base_ms": 16452,
+      "blossom_ms": 13664,
+      "bonf3_ms": 83965,
+      "cut_ms": 26050,
+      "main_ms": 205,
+      "setup_ms": 701,
+      "total_ms": 141040
+    }
+  },
+  "title": "Planar random Euclidean minimum matching constant (Capped Eriksson + 3-Disc + Finite-Support 3rd-Order Bonferroni + 2D Edmonds 3-Blossom v2)",
+  "verifier_sha256": "020739f4fc6f4a462926bc9cb21e6f796ea789716987713b916a0fd9c4347d60"
+}

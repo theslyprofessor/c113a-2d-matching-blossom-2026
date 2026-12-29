@@ -1,0 +1,363 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage{xcolor}
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{%
+  \usepackage[hyphens]{url}%
+  \expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks%
+    \do\a\do\b\do\c\do\d\do\e\do\f\do\g\do\h\do\i\do\j\do\k\do\l\do\m%
+    \do\n\do\o\do\p\do\q\do\r\do\s\do\t\do\u\do\v\do\w\do\x\do\y\do\z%
+    \do\A\do\B\do\C\do\D\do\E\do\F\do\G\do\H\do\I\do\J\do\K\do\L\do\M%
+    \do\N\do\O\do\P\do\Q\do\R\do\S\do\T\do\U\do\V\do\W\do\X\do\Y\do\Z%
+    \do\0\do\1\do\2\do\3\do\4\do\5\do\6\do\7\do\8\do\9\do\/\do\-\do\_\do\.}%
+}
+\IfFileExists{seqsplit.sty}{\usepackage{seqsplit}}{}
+\makeatletter
+\providecommand{\seqsplit}[1]{\@tfor\@sqch:=#1\do{\@sqch\allowbreak{}}}
+\makeatother
+\usepackage[colorlinks=true,urlcolor=blue!60!black,linkcolor=blue!60!black,citecolor=blue!60!black]{hyperref}
+
+\setlength{\emergencystretch}{2em}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{remark}{Remark}
+
+\title{A Zero-Float Third-Order Bonferroni and Edmonds 3-Vertex Blossom Lower Bound for the Planar Random Euclidean Minimum Matching Constant ($C_{113a} \ge 0.2764107204$)}
+\author{Nakul Tiruviluamala\\
+\small Southwestern College; University of California, San Diego}
+\date{December 29, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove a strictly improved, self-contained, zero-float certified lower bound
+\[
+  C_{113a} \ge 0.27641072045034558830 > \frac{2764}{10000} = 0.2764
+\]
+for the planar random Euclidean minimum matching constant $C_{113a}$ (\texttt{113a.md} in \texttt{\seqsplit{teorth/optimizationproblems}}), improving the live \texttt{main} lower bound $0.27357^*$ (\texttt{[Eri2026-MM]}, exact fraction $0.2735791053\ldots$, continuum $0.27381$) by more than $+0.00283$. The proof is logically self-contained (reproving every vertex-dual and blossom inequality from first principles) and combines four exact geometric layers at rational parameters $a = 17/20$ and $b_0 = 1/2$ ($b_0 \le 2a - 1$): (i) a capped vertex dual $y_v$ ($0.2737052876$), (ii) a multi-slab Cauchy--Schwarz tangent-half-plane 3-disc overlap bound ($+0.0003842521$), (iii) a deterministic angular packing cap $N \le K(b) = \lfloor\pi/\arcsin(b/2)\rfloor - 1$ ($K \in [5, 14]$) unlocking a Boros--Pr\'ekopa finite-support degree-3 Bonferroni add-back $1 - N + c_2 N(N-1) - c_3 N(N-1)(N-2) \le \mathbf{1}_{\{N=0\}}$ ($c_2, c_3 \ge 0$) via zero-inflation nested-ball $V_{\mathrm{cut}}$-level shells for $M_2$ and a 6-ordering $S^1$-wrap-guarded gap-split simplex for $M_3$ ($+0.0015633011$), and (iv) pairwise-disjoint single-linkage 3-vertex Edmonds odd-cut blossoms $\mathcal{T}_{\mathrm{SL3}}$ evaluated with a monotone 2D/3D union-area envelope ($+0.0007578795$). Every constant, lookup table, and one-sided box bound is certified in pure Python 3.12 integer/\texttt{Fraction} arithmetic with zero floating-point operations and zero \texttt{assert} statements (\texttt{python3 -B -O -I -S -W error}, $143.7\text{ s}$ real, $37.3\text{ MB}$ peak RSS on Apple Silicon \texttt{arm64}, $2/2$ positive baseline controls passed, $15/15$ label-matched negative controls rejected).
+\end{abstract}
+
+\section{Problem Statement and Main Result}
+
+Let $X_1, X_2, \ldots$ be independent uniformly random points in the unit square $[0,1]^2$, and let $L_n$ denote the minimum total Euclidean length of a matching on $\{X_1, \ldots, X_n\}$ covering all vertices (all but one when $n$ is odd), each edge counted once. By subadditive Euclidean functional theory \cite{Pap1977,Ste1981,BvR1990,Rhe1993,Yuk1998}, there exists a deterministic constant $C_{113a}$ such that
+\[
+  \frac{L_n}{\sqrt{n}} \to C_{113a} \qquad \text{almost surely (and completely) as } n \to \infty.
+\]
+Equivalently, $C_{113a}$ is the asymptotic minimum matching length per point for a homogeneous unit-intensity Poisson point process $\Pi$ on $\mathbb{R}^2$. Historically, the classical nearest-neighbor bound $C_{113a} \ge 1/4$ \cite{Pap1977,BvR1990} was recently improved by Eriksson's unrefereed vertex-dual bound $0.27357^*$ \cite{Eri2026-MM}; our proof below is completely self-contained and depends on no unrefereed external statement.
+
+\begin{theorem}[Certified Zero-Float Lower Bound]\label{thm:main}
+At rational parameters $a = 17/20$ and $b_0 = 1/2$ (satisfying $0 < b_0 < a < 1$ and $b_0 \le 2a - 1$),
+\[
+  C_{113a} \ge 0.27641072045034558830 > \frac{2764}{10000} = 0.2764.
+\]
+\end{theorem}
+
+\section{Capped Vertex Dual and Pairwise-Disjoint SL3 Edmonds Blossoms}
+
+\begin{lemma}[Capped Vertex Dual]\label{lem:capped}
+Fix $0 < b_0 < a < 1$. On any finite point set $V \subset \mathbb{R}^2$ ($|V| \ge 2$), define for each $v \in V$:
+\[
+  r_v := \min_{w \in V \setminus \{v\}} |v - w|, \qquad
+  h_v := \min_{w \in V \setminus \{v\}} \big(|v - w| - a r_w\big),
+\]
+\[
+  p_v := \frac{a r_v + h_v}{2}, \qquad
+  y_v := \min\!\left(p_v,\ \frac{1 + b_0}{2} r_v\right).
+\]
+Then for all distinct $u, v, q \in V$:
+\begin{enumerate}
+  \item $(1 - a) r_v \le h_v \le r_v$, hence $\frac{1}{2} r_v \le y_v \le \frac{1 + b_0}{2} r_v$.
+  \item $y_u + y_v \le p_u + p_v \le |u - v|$.
+  \item $y_q \le \min\!\left(\frac{1 + b_0}{2}|u - q|,\ \frac{1 + a}{2}|u - q| - \frac{a}{2} r_u\right)$.
+  \item Exact layer-cake identity:
+  \[
+    y_v = \frac{1}{2} r_v + \frac{1}{2} \int_0^{b_0} r_v \cdot \mathbf{1}_{\{h_v > (1 - a + x) r_v\}}\,dx.
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For every $w \ne v$, $r_w \le |v - w|$ yields $|v - w| - a r_w \ge (1 - a)|v - w| \ge (1 - a) r_v$, while a nearest neighbor $w$ of $v$ gives $h_v \le r_v - a r_w \le r_v$. Thus $p_v \ge \frac{1}{2} r_v$ and $\frac{1+b_0}{2} r_v > \frac{1}{2} r_v$, proving (1). For (2), $y_u + y_v \le p_u + p_v \le \frac{1}{2}(a r_u + (|u-v| - a r_v) + a r_v + (|u-v| - a r_u)) = |u-v|$. For (3), $r_q \le |u-q|$ and $h_q \le |u-q| - a r_u$ give both branches. For (4), $p_v - \frac{1}{2} r_v = \frac{1}{2}(h_v - (1-a) r_v) \ge 0$, so $y_v - \frac{1}{2} r_v = \frac{1}{2}\min(h_v - (1-a) r_v, b_0 r_v) = \frac{1}{2}\int_0^{b_0} r_v \mathbf{1}_{\{h_v > (1-a+x) r_v\}}\,dx$.
+\end{proof}
+
+\begin{lemma}[Deterministic Pairwise Disjointness of $\mathcal{T}_{\mathrm{SL3}}$]\label{lem:sl3}
+Let $(V, \mathrm{dist})$ be any finite metric space with $|V| \ge 4$. For any 3-element subset $T \subset V$, let $d_1(T) \le d_2(T) \le d_3(T)$ be its three pairwise distances in nondecreasing order, and set $d_{\mathrm{int}}(T) := d_2(T)$ (the bottleneck edge of a minimum spanning tree of $T$). Set
+\[
+  R_u^{\mathrm{out}}(T) := \min_{q \in V \setminus T} \mathrm{dist}(u, q) \quad (u \in T), \qquad
+  R_{\mathrm{out}}(T) := \min_{u \in T} R_u^{\mathrm{out}}(T),
+\]
+and define $\mathcal{T}_{\mathrm{SL3}}(V) := \{T \subset V : |T| = 3 \text{ and } d_{\mathrm{int}}(T) < R_{\mathrm{out}}(T)\}$. Then:
+\begin{enumerate}
+  \item Any two distinct $T_1, T_2 \in \mathcal{T}_{\mathrm{SL3}}(V)$ are disjoint ($T_1 \cap T_2 = \emptyset$), with no general-position or tie-breaking assumption.
+  \item In $\mathbb{R}^2$, if $T = \{x, y, z\} \in \mathcal{T}_{\mathrm{SL3}}(V)$ satisfies $|x - y| = r < |x - z| = s < |y - z|$, then $r_x = r_y = r$, $r_z = s$ identically, $h_x = h_y = (1-a) r$, $y_x = y_y = \frac{1}{2} r$ identically, and
+  \[
+    y_z \le Y_z(r, s) := \min\!\left(\frac{1 + a}{2} s - \frac{a}{2} r,\ \frac{1 + b_0}{2} s\right).
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Suppose $T_1 \ne T_2$ in $\mathcal{T}_{\mathrm{SL3}}(V)$ satisfy $T_1 \cap T_2 \ne \emptyset$. Because $|T_1| = |T_2| = 3$, neither contains the other, so every spanning tree of $T_2$ contains an edge $(u, q)$ with $u \in T_1 \cap T_2$ and $q \in T_2 \setminus T_1$. Taking a minimum spanning tree of $T_2$ (maximum edge weight $d_{\mathrm{int}}(T_2)$) yields $R_{\mathrm{out}}(T_1) \le \mathrm{dist}(u, q) \le d_{\mathrm{int}}(T_2)$. Symmetrically $R_{\mathrm{out}}(T_2) \le d_{\mathrm{int}}(T_1)$. Combining with strict membership gives $R_{\mathrm{out}}(T_1) \le d_{\mathrm{int}}(T_2) < R_{\mathrm{out}}(T_2) \le d_{\mathrm{int}}(T_1) < R_{\mathrm{out}}(T_1)$, a contradiction.
+
+(2) Since every $q \notin T$ lies at distance $> d_{\mathrm{int}}(T) = s > r$ from $\{x, y, z\}$, the unique nearest neighbors of $x, y, z$ in $V$ are $y, x, x$ respectively, yielding $r_x = r_y = r$ and $r_z = s$ identically. Hence $h_x \le |x - y| - a r_y = (1-a) r \le h_x$ by Lemma~\ref{lem:capped}(1), so $p_x = \frac{1}{2} r < \frac{1+b_0}{2} r$ and $y_x = y_y = \frac{1}{2} r$. Applying Lemma~\ref{lem:capped}(3) to $(u, q) = (x, z)$ gives $y_z \le Y_z(r, s)$.
+\end{proof}
+
+\begin{lemma}[Exact Odd-Cut Dual Feasibility for $z_T$]\label{lem:edmonds}
+Following Edmonds' odd-set matching dual \cite{Edm1965}, on any finite $V \subset \mathbb{R}^2$ ($|V| \ge 4$), define for each $T \in \mathcal{T}_{\mathrm{SL3}}(V)$:
+\[
+  \Phi(d, r_u) := \min\!\left(\frac{1}{2} d,\ \max\!\left(\frac{1 - b_0}{2} d,\ \frac{1 - a}{2} d + \frac{a}{2} r_u\right)\right),
+\]
+\[
+  z_T := \max\!\left(0,\ \min_{u \in T}\big(\Phi(R_u^{\mathrm{out}}(T), r_u) - y_u\big)\right) \ge 0.
+\]
+Then for every unordered pair $e = \{u, q\} \in \binom{V}{2}$,
+\[
+  y_u + y_q + \sum_{T \in \mathcal{T}_{\mathrm{SL3}}(V) :\, e \in \delta(T)} z_T \le |u - q|,
+\]
+where $\delta(T) := \{\{v, w\} \in \binom{V}{2} : |\{v, w\} \cap T| = 1\}$.
+\end{lemma}
+
+\begin{proof}
+Put $d := |u - q|$. By Lemma~\ref{lem:sl3}(1), each vertex belongs to at most one $T \in \mathcal{T}_{\mathrm{SL3}}(V)$, so at most two blossoms enter the sum. Discard any blossom with $z_T = 0$ (which contributes $0$).
+\begin{itemize}
+  \item \emph{Zero positive blossoms crossing $e$:} The sum is $0$ and $y_u + y_q \le d$ by Lemma~\ref{lem:capped}(2).
+  \item \emph{Exactly one positive blossom $T_1$ crossing $e$ (say $u \in T_1$, $q \notin T_1$, $z_{T_1} > 0$):} Because $z_{T_1} > 0$, the definition of $z_{T_1}$ gives $y_u + z_{T_1} \le \Phi(R_u^{\mathrm{out}}(T_1), r_u)$. Since $q \notin T_1$, $d \ge R_u^{\mathrm{out}}(T_1)$, and $\Phi(\cdot, r_u)$ is nondecreasing in its first argument (as $a, b_0 \in (0, 1)$), so
+  \[
+    y_u + z_{T_1} \le \Phi(d, r_u) \le \max\!\left(\frac{1-b_0}{2} d,\ \frac{1-a}{2} d + \frac{a}{2} r_u\right)
+    = d - \min\!\left(\frac{1+b_0}{2} d,\ \frac{1+a}{2} d - \frac{a}{2} r_u\right).
+  \]
+  Adding Lemma~\ref{lem:capped}(3) (which holds for every $q \ne u$, whether or not $q$ belongs to a zero blossom) yields $y_u + y_q + z_{T_1} \le d$.
+  \item \emph{Two positive blossoms $T_1 \ne T_2$ crossing $e$ ($u \in T_1$, $q \in T_2$, $z_{T_1} > 0$, $z_{T_2} > 0$):} Since $q \notin T_1$ and $u \notin T_2$, we have $d \ge R_u^{\mathrm{out}}(T_1)$ and $d \ge R_q^{\mathrm{out}}(T_2)$. Because both $z_{T_1}, z_{T_2} > 0$, the first branch of $\Phi$ yields $y_u + z_{T_1} \le \frac{1}{2} R_u^{\mathrm{out}}(T_1) \le \frac{1}{2} d$ and $y_q + z_{T_2} \le \frac{1}{2} R_q^{\mathrm{out}}(T_2) \le \frac{1}{2} d$; summing gives $y_u + y_q + z_{T_1} + z_{T_2} \le d$.
+\end{itemize}
+\end{proof}
+
+\section{Weak Duality, Stabilization, De-Poissonization, and Palm Decomposition}
+
+\begin{lemma}[Weak Duality, Odd-$|V|$ Control, Stabilization, and De-Poissonization]\label{lem:depois}
+For a unit-intensity homogeneous Poisson point process $\Pi$ on $\mathbb{R}^2$, writing $\mathbb{E}^{0, y, z}[\,\cdot\,]$ for the expectation with $\{0, y, z\}$ adjoined to $\Pi$ (via Slivnyak--Mecke \cite[Theorem~9.4]{LP2017}),
+\[
+  C_{113a} \ge \mathbb{E}^0[y_0(\Pi)]
+  + \iint_{\substack{y, z \in \mathbb{R}^2 \\ |y| < |z| < |y - z|}}
+    \mathbb{E}^{0, y, z}\!\Big[\mathbf{1}_{\{0, y, z\} \in \mathcal{T}_{\mathrm{SL3}}(\Pi)}\, z_{\{0, y, z\}}(\Pi)\Big]\,dy\,dz.
+\]
+\end{lemma}
+
+\begin{proof}
+Let $V_\ell := \Pi \cap [0, \ell]^2$ and let $L(V_\ell)$ be the minimum weight of a matching $M$ on $V_\ell$ covering all vertices when $|V_\ell|$ is even and all vertices except one vertex $v_*$ when $|V_\ell|$ is odd. Whenever $|V_\ell| \ge 4$, every $T \in \mathcal{T}_{\mathrm{SL3}}(V_\ell)$ with $v_* \notin T$ has odd size $3$ and all $3$ of its vertices are incident to edges of $M$, so $|M \cap \delta(T)| \ge 1$ (elementary parity counting: internal edges cover an even number of vertices of $T$). Since $\mathcal{T}_{\mathrm{SL3}}(V_\ell)$ is pairwise disjoint (Lemma~\ref{lem:sl3}(1)), $v_*$ belongs to at most one $T_* \in \mathcal{T}_{\mathrm{SL3}}(V_\ell)$. Summing Lemma~\ref{lem:edmonds} over $e \in M$ directly yields weak duality (without needing the full matching-polytope characterization):
+\[
+  L(V_\ell) \ge \mathbf{1}_{\{|V_\ell| \ge 4\}}\left(\sum_{v \in V_\ell} y_v(V_\ell) + \sum_{T \in \mathcal{T}_{\mathrm{SL3}}(V_\ell)} z_T(V_\ell) - y_{v_*}(V_\ell) - z_{T_*}(V_\ell)\right),
+\]
+where $y_{v_*} = z_{T_*} = 0$ if $|V_\ell|$ is even and $z_{T_*} = 0$ if $v_* \notin \bigcup \mathcal{T}_{\mathrm{SL3}}(V_\ell)$. Since $\mathrm{diam}([0, \ell]^2) = \sqrt{2}\ell$, we have $y_{v_*}(V_\ell) \le \sqrt{2}\ell$ and $z_{T_*}(V_\ell) \le \frac{\sqrt{2}}{2}\ell$, so the omitted odd-vertex term is at most $\frac{3\sqrt{2}}{2}\ell = o(\ell^2)$.
+
+Set $L_\ell := \ell^{1/2}$ and $Q_\ell := [L_\ell, \ell - L_\ell]^2$.
+\begin{itemize}
+  \item For $v \in \Pi \cap Q_\ell$ with $r_v(\Pi) < \frac{1-a}{2} L_\ell$, any minimizer $w$ of $|v - w| - a r_w$ satisfies $(1-a)|v - w| \le r_v$, so $w$ and its nearest neighbor both lie inside $B(v, \frac{2 r_v}{1-a}) \subset [0, \ell]^2$, giving $y_v(V_\ell) = y_v(\Pi)$. Dropping all other vertices (as $y_v \ge 0$), applying Campbell--Mecke \cite[Theorem~4.4]{LP2017}, and letting $\ell \to \infty$ by monotone convergence (noting $\mathbb{P}(|V_\ell| \le 3) = O(\ell^6 e^{-\ell^2})$) gives $\liminf_{\ell \to \infty} \ell^{-2}\mathbb{E}[\mathbf{1}_{\{|V_\ell| \ge 4\}}\sum_{v \in V_\ell} y_v(V_\ell)] \ge \mathbb{E}^0[y_0(\Pi)]$.
+  \item Almost surely every unordered 3-set $\{x, y, z\} \subset \Pi$ has distinct pairwise distances and hence a \emph{unique} ordered labeling $(x, y, z)$ with $|x - y| < |x - z| < |y - z|$ ($x$ is the unique vertex incident to both the shortest and second-shortest edges of the triangle, so summing over ordered $(x, y, z)$ with $|x - y| < |x - z| < |y - z|$ counts each unordered triple $\{x, y, z\}$ exactly once; equivalently, by mass transport, the $x$-role vertex receives the full charge $z_T$, giving the same per-vertex density as assigning $\frac{1}{3} z_T$ to each vertex of $T$). On the stabilizing event $E_{\mathrm{good}}(T, \Pi) := \{|x - z| < \frac{1}{4} L_\ell,\ \max_{u \in T} R_u^{\mathrm{out}}(T, \Pi) < \frac{1}{4} L_\ell,\ \max_{u \in T} r_u(\Pi) < \frac{1-a}{4} L_\ell\}$ with $x \in Q_\ell$, we have $T \subset V_\ell$, $|V_\ell| \ge 4$ (as $R_u^{\mathrm{out}} < L_\ell/4$ locates an outside point inside $[0, \ell]^2$), $R_u^{\mathrm{out}}(T, V_\ell) = R_u^{\mathrm{out}}(T, \Pi)$, and $y_u(V_\ell) = y_u(\Pi)$ for all $u \in T$. Dropping triples outside $Q_\ell$ or $E_{\mathrm{good}}$ ($z_T \ge 0$), applying the 3-point multivariate Mecke equation \cite[Theorem~4.4]{LP2017} together with Slivnyak--Mecke \cite[Theorem~9.4]{LP2017}, and sending $\ell \to \infty$ by monotone convergence ($E_{\mathrm{good}} \uparrow 1$ a.s.) yields the stated double integral.
+\end{itemize}
+Finally, worst-case planar Euclidean path/matching bounds give a deterministic bound $L_n \le c_{\mathrm{det}}\sqrt{n}$ for any $n$ points in $[0,1]^2$ \cite{Few1955,Ste1981,Yuk1998}; bounded convergence with $L_n/\sqrt{n} \to C_{113a}$ a.s.\ gives $\mathbb{E}[L_n]/\sqrt{n} \to C_{113a}$. By scale invariance on $[0, \ell]^2$, $L(V_\ell) \stackrel{d}{=} \ell\, L_N$ with $N = |V_\ell| \sim \mathrm{Poisson}(\ell^2)$ independent of the i.i.d.\ uniform locations in $[0,1]^2$. Writing $\ell^{-2}\mathbb{E}[L(V_\ell)] = \mathbb{E}[(N/\ell^2)^{1/2}(\mathbb{E}[L_N \mid N]/\sqrt{N})\mathbf{1}_{\{N \ge 1\}}]$, dominated convergence against the uniformly integrable majorant $c_{\mathrm{det}}(1 + N/\ell^2)$ and $N/\ell^2 \to 1$ in probability yield $\ell^{-2}\mathbb{E}[L(V_\ell)] \to C_{113a}$.
+\end{proof}
+
+\section{Deterministic Packing Cap and Finite-Support 3rd-Order Bonferroni}
+
+Under $\mathbb{P}^0$ in $\mathbb{R}^2$, $\mathbb{P}^0(R > r) = e^{-\pi r^2}$, so $R$ has density $2\pi r e^{-\pi r^2}\,dr$, $\mathbb{E}[R] = \frac{1}{2}$, $\frac{1}{2}\mathbb{E}[R] = \frac{1}{4}$ identically, and for every $v \ge 0$ and integer $k \in \{0, 1, 2, 3\}$ (setting $\tilde{v} := v/\pi$):
+\begin{equation}\label{eq:rad-moment}
+  \frac{\mathbb{E}[R^{2k+1} e^{-v R^2}]}{\mathbb{E}[R]} = \frac{(2k+1)!!}{2^k \pi^k}(1 + \tilde{v})^{-(k + 3/2)},
+\end{equation}
+giving exact prefactors $1$, $\frac{3}{2\pi}$, $\frac{15}{4\pi^2}$, and $\frac{105}{8\pi^3}$ for $k = 0, 1, 2, 3$ respectively.
+
+\begin{lemma}[Deterministic Angular Packing Cap and Degree-3 Boros--Pr\'ekopa / Bonferroni Bound]\label{lem:packing}
+Fix $0 < x < b_0 < a < 1$, set $p := 1 - a + x \in (0, 1)$, $b(x) := 1 - x/a \in (0, 1)$, $m(x) := 1 + x/(1 - a) > 1$, and $c(x, s) := b(x) + (s - 1)/a = (s - p)/a$ for $s \ge 1$. Condition on $(R, Y) = (r, r e_1)$, where $Y$ is the a.s.\ unique nearest point to $0$; by Slivnyak--Mecke \cite[Theorem~9.4]{LP2017} and void conditioning on $B(0, r)$, $\Pi' := \Pi \setminus \{0, Y\}$ is a unit-intensity Poisson process on $\mathbb{R}^2 \setminus B(0, r)$. Set $D(b) := B(e_1, b) \setminus B(0, 1)$, $D_r := r D(b)$,
+\[
+  W(x) := \big\{\Pi'(D_r) \ge 1\big\},
+\]
+\[
+  \mathcal{F}(x) := \big\{z \in r^{-1}\Pi' : 1 \le |z| < m(x),\ |z - e_1| \ge c(x, |z|),\ (r^{-1}\Pi')(B(z, c(x, |z|)) \setminus \{z\}) = 0\big\},
+\]
+and $N(x) := |\mathcal{F}(x)|$. Then:
+\begin{enumerate}
+  \item $E_x := \{h_0 > (1 - a + x) R\} = W(x) \cap \{N(x) = 0\}$ almost surely.
+  \item \textbf{Deterministic packing cap:} On every realization (not merely with high probability),
+  \[
+    N(x) \le K(b(x)) := \left\lfloor \frac{\pi}{\arcsin(b(x)/2)} \right\rfloor - 1 \qquad (\text{with } K(b) \ge 5).
+  \]
+  \item \textbf{Finite-support degree-3 Boros--Pr\'ekopa / Bonferroni inequality \cite{BP1989}:} For any integer $K_{\mathrm{hi}} \ge K(b(x))$ and any rationals $c_2 \ge 0$, $c_3 \ge 0$ satisfying
+  \[
+    1 - N + c_2 N(N - 1) - c_3 N(N - 1)(N - 2) \le \mathbf{1}_{\{N = 0\}} \qquad \forall N \in \{0, 1, \ldots, K_{\mathrm{hi}}\},
+  \]
+  we have pointwise $\mathbf{1}_{W} \mathbf{1}_{\{N = 0\}} \ge \mathbf{1}_W - \mathbf{1}_W N + c_2 \mathbf{1}_W N(N - 1) - c_3 \mathbf{1}_W N(N - 1)(N - 2)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) For $Y = r e_1$, $|Y| - a r_Y > p r \iff r_Y < b r \iff \Pi'(D_r) \ge 1$ (which is the event $W(x)$). For $z \in \Pi'$ with $|z| \ge m(x) r$, $r_z \le |z|$ gives $|z| - a r_z \ge (1 - a) m(x) r = p r$, and equality has probability $0$ under $\Pi'$, so $|z| - a r_z > p r$ a.s. For $r \le |z| < m(x) r$, $s - c(x, s) = (x - (1-a)(s-1))/a > 0$, so $0 \notin B(z, c r)$ and $|z| - a r_z \le p r \iff z/r \in \mathcal{F}(x)$.
+
+(2) Write $z_0 := e_1$ (with $s_0 := 1$) and $\mathcal{F}(x) = \{z_1, \ldots, z_N\}$ with $|z_i| = s_i \ge 1$. For any $i \ge 1$, $|z_i - e_1| \ge c(x, s_i) \ge (s_i - 1) + b$ (since $1/a > 1$). For any $1 \le i < j \le N$ with WLOG $1 \le s_i \le s_j < m(x)$, emptiness of $B(z_j, c(x, s_j)) \setminus \{z_j\}$ forces $|z_i - z_j| \ge c(x, s_j)$. Observe the exact identity
+\[
+  c(x, s_j) - (s_j - s_i) - b s_i = (1 - b)(s_i - 1) + \left(\frac{1}{a} - 1\right)(s_j - 1) \ge 0.
+\]
+Hence $|z_i - z_j|^2 \ge ((s_j - s_i) + b s_i)^2 = (s_j - s_i)^2 + 2 b s_i (s_j - s_i) + b^2 s_i^2 \ge (s_j - s_i)^2 + b^2 s_i s_j$ (since $2 \ge b$ and $s_j \ge s_i$). Comparing with $|z_i - z_j|^2 = (s_j - s_i)^2 + 4 s_i s_j \sin^2(\Delta_{ij}/2)$ gives $\sin(\Delta_{ij}/2) \ge b/2$ deterministically for all $0 \le i < j \le N$ (the $i = 0$ case using $|z_j - e_1| \ge (s_j - 1) + b$). Because all $N + 1$ rays $\hat{z}_0, \ldots, \hat{z}_N \in S^1$ have pairwise angular separation $\ge 2\arcsin(b/2) > 0$, we obtain $(N + 1) \cdot 2\arcsin(b/2) \le 2\pi$, hence $N \le \lfloor \pi/\arcsin(b/2) \rfloor - 1 = K(b)$ deterministically.
+
+(3) Immediate from (2) and nonnegativity of $\mathbf{1}_W$.
+\end{proof}
+
+\section{Certified One-Sided Bounds for $I_{\mathrm{main}}$, $I_{\mathrm{base}}$, $I_{\mathrm{cut}}$, $M_2$, and $M_3$}
+
+Set $\tilde{A}(s, c) := |B(s e_1, c) \setminus B(0, 1)|/\pi$, $\tilde{B}(b) := \tilde{A}(1, b)$, and $\tilde{V}_{\mathrm{cut}}(b, s, c, u) := |D(b) \cap B(s\hat{z}(u), c)|/\pi$. On any slice $[x_0, x_1] \subset (0, b_0]$, write $b_{\mathrm{lo}} := b(x_1) \le b(x) \le b(x_0) =: b_{\mathrm{hi}}$ (distinct from the cap parameter $b_0 = 1/2$), so $D(b_{\mathrm{lo}}) \subset D(b(x)) \subset D(b_{\mathrm{hi}})$. Combining Lemma~\ref{lem:capped}(4), Lemma~\ref{lem:packing}(3), the radial-moment identities \eqref{eq:rad-moment}, Slivnyak--Mecke \cite[Theorem~9.4]{LP2017} (conditioning on $(R, Y)$), and the 1st-, 2nd-, and 3rd-order multivariate Mecke equations \cite[Theorem~4.4]{LP2017} on $\Pi'$ yields
+\[
+  \frac{\mathbb{E}^0[y_0]}{1/4} \ge 1 + I_{\mathrm{main}}(b_0) - I_{\mathrm{base}}(b_0) + I_{\mathrm{cut}}(b_0) + I_{\mathrm{bonf3}}(b_0),
+\]
+where the first-moment terms match the exact 2D decomposition
+\begin{align*}
+  I_{\mathrm{main}}(b_0) &= \int_0^{b_0} \!\Big(1 - (1 + \tilde{B}(b(x)))^{-3/2}\Big)\,dx, \\
+  I_{\mathrm{base}}(b_0) &= \int_0^{b_0}\!\int_1^{m(x)} \frac{3}{\pi}(\pi - \theta_0(x, s))\,s\Big((1 + \tilde{A})^{-5/2} - (1 + \tilde{A} + \tilde{B})^{-5/2}\Big)\,ds\,dx, \\
+  I_{\mathrm{cut}}(b_0) &= \frac{3}{\pi}\int_0^{b_0}\!\int_1^{m(x)} s \int_{\theta_0(x, s)}^{\pi} \Big((1 + \tilde{A} + \tilde{B} - \tilde{V}_{\mathrm{cut}})^{-5/2} - (1 + \tilde{A} + \tilde{B})^{-5/2}\Big)\,d\theta\,ds\,dx,
+\end{align*}
+with $U(x, s) := (s^2 + 1 - c(x, s)^2)/(2s)$ and $\theta_0(x, s) := \arccos(\mathrm{clamp}_{[-1,1]}(U(x, s)))$. Here the prefactor $3/\pi = 2 \cdot \frac{3}{2\pi}$ combines \eqref{eq:rad-moment} at $k = 1$ with the factor $2$ from $\pm\theta \in [\theta_0, \pi]$. For each disjoint slice $[x_0, x_1] \subset (0, b_0]$ (omitting $[0, \Delta x_{\mathrm{lo}}/2)$, where we conservatively retain the trivial $1 - N$ bound), define the $x$-integrated slice moments $M_2([x_0, x_1]) := \int_{x_0}^{x_1} M_2(x)\,dx$ and $M_3([x_0, x_1]) := \int_{x_0}^{x_1} M_3(x)\,dx$, where
+\begin{align*}
+  M_2(x) &= \frac{\mathbb{E}[R \mathbf{1}_W N(N-1)]}{1/2} \\
+         &= \frac{15}{4\pi^2} \iint_{\Omega_2(x)} s_1 s_2 \Big(f_{7/2}(|\mathcal{U}_2|/\pi) - f_{7/2}((|\mathcal{U}_2 \cup D|)/\pi)\Big)\,d\theta_1\,d\theta_2\,ds_1\,ds_2, \\
+  M_3(x) &= \frac{\mathbb{E}[R \mathbf{1}_W N(N-1)(N-2)]}{1/2} \\
+         &= \frac{105}{8\pi^3} \iiint_{\Omega_3(x)} s_1 s_2 s_3 \Big(f_{9/2}(|\mathcal{U}_3|/\pi) - f_{9/2}((|\mathcal{U}_3 \cup D|)/\pi)\Big)\,d\vec{\theta}\,d\vec{s},
+\end{align*}
+with $\mathcal{U}_k := (\bigcup_{i=1}^k B(z_i, c_i)) \setminus B(0, 1)$, $f_{p/2}(y) := (1 + y)^{-p/2}$ convex and decreasing, and prefactors $\frac{15}{4\pi^2}$ and $\frac{105}{8\pi^3}$ from \eqref{eq:rad-moment} at $k = 2, 3$. Since $b(x) \ge b_{\mathrm{lo}} = b(x_1)$ on $[x_0, x_1]$ and $K(b)$ is nonincreasing in $b$, any integer $K_{\mathrm{hi}} \ge K(b_{\mathrm{lo}})$ bounds $N(x)$ uniformly across the slice. For certified rationals $c_2 \ge 0$, $c_3 \ge 0$ verifying Lemma~\ref{lem:packing}(3) at $K_{\mathrm{hi}}$ (note $(c_2, c_3) = (0, 0)$ is always admissible), nonnegativity of $c_2, c_3$ ensures $c_2 M_2([x_0, x_1]) - c_3 M_3([x_0, x_1]) \ge c_2 M_{2,\mathrm{lo}}([x_0, x_1]) - c_3 M_{3,\mathrm{hi}}([x_0, x_1])$, and $I_{\mathrm{bonf3}}$ sums the best certified slice value over all 36 slices.
+
+\begin{lemma}[Geometric Enclosures for $I_{\mathrm{base}}$, $I_{\mathrm{cut}}$, $M_{2,\mathrm{lo}}$, and $M_{3,\mathrm{hi}}$]\label{lem:geom-bonf}
+Assume $0 < b_0 \le 2a - 1 < a < 1$.
+\begin{enumerate}
+  \item \textbf{Monotonicity of angular separation $u(x, s_1, s_2)$:} For $x \in [x_0, x_1] \subset (0, b_0]$ and $1 \le s_1 \le s_2 \le m(x)$, put $u(x, s_1, s_2) := (s_1^2 + s_2^2 - c(x, s_2)^2)/(2 s_1 s_2)$. Then $\partial_x u = c/(a s_1 s_2) > 0$,
+  \[
+    2 s_1 \frac{\partial u}{\partial s_2} = -\frac{s_1^2 - (p/a)^2}{s_2^2} - \left(\frac{1}{a^2} - 1\right) \le -\left(\frac{1}{a^2} - 1\right) < 0
+  \]
+  (using $p/a \le (1-a+b_0)/a \le 1 \le s_1$), and $\partial^2_{s_1} u = (s_2^2 - c^2)/(s_2 s_1^3) \ge 0$. Consequently, on $[x_0, x_1] \times [s_{1,0}, s_{1,1}] \times [s_{2,0}, s_{2,1}]$ with $s_{1,1} \le s_{2,0}$:
+  \begin{itemize}
+    \item $\max u$ (for $M_{3,\mathrm{hi}}$): push $x \to x_1$ first (so $c(x_1, s_2) \le s_2$ on $s_2 \le m(x_1)$), then $s_2 \to s_{2,0}$, then maximize over the endpoints $s_1 \in \{s_{1,0}, s_{1,1}\}$; on diagonal boxes ($s_1, s_2 \in [s_0, s_1]$), $c(x_1, s)/s$ is increasing, so $\max u = 1 - c(x_1, s_0)^2/(2 s_0^2)$.
+    \item $\min u$ (for $M_{2,\mathrm{lo}}$): push $x \to x_0$ and $s_2 \to s_{2,1}$ (with $c_{2,\mathrm{hi}} \ge c(x_0, s_{2,1})$), and minimize $(s_1^2 + K)/(2 s_1 s_{2,1})$ ($K := s_{2,1}^2 - c_{2,\mathrm{hi}}^2$) over $s_1 \in [s_{1,0}, s_{1,1}]$: for $K \le s_{1,0}^2$ (including $K \le 0$) the minimum occurs at $s_{1,0}$, for $K \ge s_{1,1}^2$ at $s_{1,1}$, and for $s_{1,0}^2 < K < s_{1,1}^2$ the analytic minimum is $\sqrt{K}/s_{2,1}$, conservatively lower-bounded at scale $S$ by $\lfloor \lfloor \sqrt{K_{\mathrm{int}}}\rfloor S / s_{2,1,\mathrm{fp}} \rfloor / S$.
+  \end{itemize}
+  \item \textbf{Zero-inflation ball nesting, circular-arc monotonicity, and exact radial Jacobian:} Because $\partial_s c = 1/a > 1$ and $\partial_x c = -1/a < 0$, for all $(x, s) \in [x_0, x_1] \times [s_0, s_1]$ and fixed $\theta$:
+  \[
+    B(s_0 \hat{z}(\theta), c(x_1, s_0)) \subset B(s \hat{z}(\theta), c(x, s)) \subset B(s_1 \hat{z}(\theta), c(x_0, s_1))
+  \]
+  with zero radius inflation. For any disc $B(s\hat{z}(\theta), c)$ with $c < s$, intersecting $D(b)$ and $B(s\hat{z}(\theta), c)$ with each circle $\partial B(0, \rho)$ ($\rho \in (1, 1+b)$) produces two symmetric circular arcs centered at $0$ and $\theta$, whose overlap length is nonincreasing in $|\theta| \in [0, \pi]$; integrating over $\rho$ shows $\tilde{V}_{\mathrm{cut}}(b, s, c, \cos\theta)$ is nonincreasing in $|\theta| \in [0, \pi]$. In both \texttt{I\_base\_hi} and \texttt{I\_cut\_lo}, the non-radial integrand factor is bounded uniformly across each cell $[x_0, x_1] \times [s_a, s_b]$ by a box constant $G$ and then multiplied by the exact radial Jacobian integral $\int_{s_a}^{s_b} s\,ds = (s_b - s_a)\frac{s_a + s_b}{2}$ (using ceiling/floor of the exact ideal-cell average $s_{\mathrm{mid}} = (s_a + s_b)/2$, not a midpoint quadrature approximation).
+  \item \textbf{Cauchy--Schwarz tangent-half-plane trapezoids ($I_{\mathrm{cut}}$ and $M_{2,\mathrm{lo}}$):} The routine \texttt{\seqsplit{slab\_cut\_tilde\_lo}} partitions the lens $B(e_1, b_{\mathrm{lo}}) \cap B(\tilde{z}_0, c_r)$ (with $c_r$ shrunk by the exact integer center displacement) into interior-disjoint slabs $[t_j, t_{j+1}]$ along $\vec{v} = \tilde{z}_0 - e_1$. On each slab, any rational normal $\vec{n} = (n_x, n_y)$ with $N_{\mathrm{hi}} \ge |\vec{n}|$ defines $H_{\mathrm{strict}}(\vec{n}) = \{p(t, y) : t A_n + y B_n \ge d_{\mathrm{hi}}(N_{\mathrm{hi}} - n_x)\}$, satisfying $p \cdot \vec{n} \ge N_{\mathrm{hi}} \ge |\vec{n}| \implies |p| \ge 1$ by Cauchy--Schwarz and hence lying outside $B(0, 1)$; intersecting the convex lens with $H_{\mathrm{strict}}(\vec{n})$ yields inscribed floor-chord trapezoids of certified lower-bound area. For $M_{2,\mathrm{lo}}$ on a sub-slice $[x_0, x_1]$ and radial cell $[s_{i,0}, s_{i,1}]$, set $c_{i,\mathrm{hi}} \ge c(x_0, s_{i,1})$. By $D(b_{\mathrm{lo}}) \subset D(b(x))$, zero-inflation nesting (2), and circular-arc monotonicity, for all $(x, s_i, \theta_i) \in [x_0, x_1] \times [s_{i,0}, s_{i,1}] \times [\gamma_{k_i}, \pi]$:
+  \begin{align*}
+    \frac{|D(b_{\mathrm{lo}}) \cap B(s_i \hat{z}(\theta_i), c(x, s_i))|}{\pi}
+    &\le \frac{|D(b_{\mathrm{lo}}) \cap B(s_{i,1}\hat{z}(\gamma_{k_i}), c_{i,\mathrm{hi}})|}{\pi} \\
+    &= \frac{|B(e_1, b_{\mathrm{lo}}) \cap B(s_{i,1}\hat{z}(\gamma_{k_i}), c_{i,\mathrm{hi}})|}{\pi} \\
+    &\quad - \frac{|B(0,1) \cap B(e_1, b_{\mathrm{lo}}) \cap B(s_{i,1}\hat{z}(\gamma_{k_i}), c_{i,\mathrm{hi}})|}{\pi} \\
+    &\le \texttt{D\_cap\_hi}(b_{\mathrm{lo}}, c_{i,\mathrm{hi}}, s_{i,1}, \gamma_{k_i}) \le \frac{k_i}{m_{\mathrm{vcut}}}\,\tilde{B}_{\mathrm{lo}}(b_{\mathrm{lo}}).
+  \end{align*}
+  Because the right-hand side is evaluated at the single fixed disc $B(s_{i,1}\hat{z}(\gamma_{k_i}), c_{i,\mathrm{hi}})$, \texttt{D\_cap\_hi} upper-bounds the two-disc lens via \texttt{\seqsplit{circle\_inter\_tilde\_hi}} at exact lower distance $d_{\mathrm{lo}} = \lfloor(s_{i,1}^2 + 1 - 2 s_{i,1}\cos_{\mathrm{hi}}(\gamma_{k_i}))^{1/2}\rfloor$ and subtracts \texttt{\seqsplit{inter3\_01\_eb\_zc\_lo}} (vertical floor-chord trapezoids inside the closed convex 3-disc intersection, shrinking $c_{i,\mathrm{hi}}$ only by the trig center-rounding error $\varepsilon$ of that fixed point). Thus $|\mathcal{U}_2|/\pi \le \tilde{A}_{1,\mathrm{hi}} + \tilde{A}_{2,\mathrm{hi}} =: Y_{\mathrm{hi}}$ and $|D(b(x)) \setminus \mathcal{U}_2|/\pi \ge |D(b_{\mathrm{lo}}) \setminus \mathcal{U}_2|/\pi \ge \frac{m_{\mathrm{vcut}} - k_1 - k_2}{m_{\mathrm{vcut}}}\tilde{B}_{\mathrm{lo}}(b_{\mathrm{lo}}) =: V_{\mathrm{lo}}$, giving $f_{7/2}(|\mathcal{U}_2|/\pi) - f_{7/2}(|\mathcal{U}_2 \cup D|/\pi) \ge f_{7/2}(Y_{\mathrm{hi}}) - f_{7/2}(Y_{\mathrm{hi}} + V_{\mathrm{lo}}) \ge 0$ uniformly on the band pair. Finally, replacing $2\pi$ by $P = 2\pi_{\mathrm{lo}} \le 2\pi$ in \texttt{\seqsplit{band\_omega\_area\_lo}} replaces the opposite-sign constraint $\beta_{\mathrm{hi}} \le \theta_1 + \theta_2 \le 2\pi - \beta_{\mathrm{hi}}$ by the strictly smaller polygon $\beta_{\mathrm{hi}} \le \theta_1 + \theta_2 \le P - \beta_{\mathrm{hi}}$, conservatively understating the positive angular area multiplying the nonnegative integrand lower bound.
+  \item \textbf{6-ordering $S^1$-wrap-guarded gap-split simplex ($M_{3,\mathrm{hi}}$):} Because $D(b(x))$ is invariant under reflection across the $e_1$-axis, ordering the 3 points on $S^1$ as $0 < a_1 \le \theta_1 < \theta_2 < \theta_3 \le 2\pi - a_3$ gives multiplicity $6$ when $i_1 = i_3$ and $12$ when $i_1 < i_3$. Writing $\theta_1 = a_1 + g_0$, $\theta_2 - \theta_1 = \beta_{12} + g_1$, $\theta_3 - \theta_2 = \beta_{23} + g_2$ with $g_0, g_1, g_2 \ge 0$ and $g_3 := (2\pi - a_3) - \theta_3 = L - g_0 - g_1 - g_2 \ge 0$ (where $L \le L_{\mathrm{hi}} := 2\pi_{\mathrm{hi}} - a_{1,\mathrm{lo}} - a_{3,\mathrm{lo}} - \beta_{12,\mathrm{lo}} - \beta_{23,\mathrm{lo}}$), the Jacobian is $1$, and for fixed $(g_1, g_2)$ the single free variable $g_0$ ranges over $[0, (L - g_1 - g_2)_+]$, giving length $(L - g_1 - g_2)_+$ whose cubic integral over $[g_{1,a}, g_{1,b}] \times [g_{2,a}, g_{2,b}]$ is upper-bounded by \texttt{tri\_rect\_vol\_hi\_fp}. On $S^1$, the complementary arcs satisfy
+  \begin{align*}
+    2\pi - (\theta_2 - \theta_1) &= \theta_1 + (\theta_3 - \theta_2) + (2\pi - \theta_3) \ge a_1 + a_3 + \beta_{23} + g_{2,a}, \\
+    2\pi - (\theta_3 - \theta_2) &= \theta_1 + (\theta_2 - \theta_1) + (2\pi - \theta_3) \ge a_1 + a_3 + \beta_{12} + g_{1,a}, \\
+    2\pi - (\theta_3 - \theta_1) &= \theta_1 + (2\pi - \theta_3) \ge a_1 + a_3,
+  \end{align*}
+  so every pairwise circular separation $\mathrm{dist}_{S^1}(\theta_i, \theta_j)$ is conservatively lower-bounded by $\min(\text{direct lower arc}, \text{complementary lower arc})$ (clamped to $[\beta_{ij,\mathrm{lo}}, \pi_{\mathrm{lo}}]$). Converting these angles to lower chord distances $d_{ij,\mathrm{lo}}$ uses \texttt{min\_chord\_dist\_lo\_fp} on $Q(s_1, s_2) = s_1^2 + s_2^2 - 2 c s_1 s_2$: for $c \le 0$ the minimum is at $(s_{1,0}, s_{2,0})$; for $c \ge 1$ it is $\mathrm{dist}([s_{1,0}, s_{1,1}], [s_{2,0}, s_{2,1}])$; for $c \in (0, 1)$, degree-2 homogeneity pushes the minimum onto $\{s_1 = s_{1,0}\} \cup \{s_2 = s_{2,0}\}$, on which the routine evaluates both endpoints and the interior parabolic stationary points $s_2^* = c s_{1,0}$ (value $(1 - c^2) s_{1,0}^2$) and $s_1^* = c s_{2,0}$ (value $(1 - c^2) s_{2,0}^2$). Using the shrunk balls $B_i^- := B(s_{i,0}\hat{z}(\theta_i), c_{i,\mathrm{lo}}) \subset B(s_i\hat{z}(\theta_i), c(x, s_i))$ (zero-inflation nesting), we take the \emph{maximum} of three valid lower bounds on $|\mathcal{U}_3|/\pi$:
+  \[
+    V_{\mathrm{lo}} := \max\!\Big(\max_{i \in \{1,2,3\}} \tilde{A}_{i,\mathrm{lo}},\ \sum_{i=1}^3 \tilde{A}_{i,\mathrm{lo}} - \sum_{1 \le i < j \le 3} I_{ij,\mathrm{hi}},\ V_{\mathrm{disj}}\Big) \le \frac{|\mathcal{U}_3|}{\pi},
+  \]
+  where $V_{\mathrm{disj}} := \tilde{A}_{\mathrm{lo}}(s_{1,0}, r_1^{\mathrm{shr}}) + \tilde{A}_{\mathrm{lo}}(s_{2,0}, c_{2,\mathrm{lo}}/2) + \tilde{A}_{\mathrm{lo}}(s_{3,0}, r_3^{\mathrm{shr}})$ sums three pairwise-disjoint concentric sub-balls inside $B_1^-, B_2^-, B_3^-$ ($r_2^{\mathrm{shr}} = c_{2,\mathrm{lo}}/2$, $r_1^{\mathrm{shr}} = \min(c_{1,\mathrm{lo}}, (d_{12,\mathrm{lo}} - r_2^{\mathrm{shr}})_+)$, $r_3^{\mathrm{shr}} = \min(c_{3,\mathrm{lo}}, (d_{23,\mathrm{lo}} - r_2^{\mathrm{shr}})_+, (d_{13,\mathrm{lo}} - r_1^{\mathrm{shr}})_+)$). Pairing $V_{\mathrm{lo}} \le |\mathcal{U}_3|/\pi$ with the slice upper bound $|D(b(x)) \setminus \mathcal{U}_3|/\pi \le |D(b_{\mathrm{hi}})|/\pi \le \tilde{B}_{\mathrm{hi}}(b_{\mathrm{hi}}) =: V_{\mathrm{hi}}$ gives $f_{9/2}(|\mathcal{U}_3|/\pi) - f_{9/2}(|\mathcal{U}_3 \cup D(b(x))|/\pi) \le f_{9/2}(V_{\mathrm{lo}}) - f_{9/2}(V_{\mathrm{lo}} + V_{\mathrm{hi}})$ uniformly on the cell.
+\end{enumerate}
+\end{lemma}
+
+\section{2D/3D Monotone Blossom Union-Area Envelope}
+
+\begin{lemma}[2D/3D Blossom Envelope, 3-Variable Monotonicity, and 4-Step Box Bound]\label{lem:blossom}
+In normalized coordinates $x = 0$, $y = r e_1$, $z = r \sigma e^{i\theta}$ with $\sigma > 1$ and $|z - y| > |z| \iff |\theta| \in (\arccos(1/(2\sigma)), \pi)$, for any $\tilde{\tau} > 0$, set $Y_x := \frac{1}{2}$, $Y_z(\sigma) := \min(\frac{1+a}{2}\sigma - \frac{a}{2},\ \frac{1+b_0}{2}\sigma)$,
+\[
+  \rho_x(\sigma, \tilde{\tau}) := \max\!\left(\sigma,\ 2(Y_x + \tilde{\tau}),\ \min\!\left(\frac{2(Y_x + \tilde{\tau})}{1 - b_0},\ \frac{2(Y_x + \tilde{\tau}) - a}{1 - a}\right)\right),
+\]
+\[
+  \rho_z(\sigma, \tilde{\tau}) := \max\!\left(\sigma,\ 2(Y_z(\sigma) + \tilde{\tau}),\ \min\!\left(\frac{2(Y_z(\sigma) + \tilde{\tau})}{1 - b_0},\ \frac{2(Y_z(\sigma) + \tilde{\tau}) - a\sigma}{1 - a}\right)\right),
+\]
+and $\tilde{A}_{2D}(r_x, r_z, \sigma) := 2 r_x^2 + r_z^2 - \tilde{I}(r_x, r_x, 1) - \tilde{I}(r_x, r_z, \sigma)$, where $\tilde{I}(r_1, r_2, d) := |B(0, r_1) \cap B(d e_1, r_2)|/\pi$. Then:
+\begin{enumerate}
+  \item If $\Pi' = \Pi \setminus \{0, y, z\}$ is empty on $r U := r(B(0, \rho_x) \cup B(e_1, \rho_x) \cup B(\sigma e^{i\theta}, \rho_z))$, then $\{0, y, z\} \in \mathcal{T}_{\mathrm{SL3}}(\Pi)$ (enforced by $\rho_x, \rho_z \ge \sigma$ on all hot and tail cells), $r_x = r_y = r$ and $r_z = \sigma r$ identically (Lemma~\ref{lem:sl3}(2)), and $z_{\{0, y, z\}}(\Pi) > \tilde{\tau} r$ a.s.
+  \item $\rho_x, \rho_z$ are nondecreasing in $(\sigma, \tilde{\tau})$, and $\tilde{A}_{2D}(r_x, r_z, \sigma)$ is nondecreasing in all three variables $r_x, r_z, \sigma > 0$.
+  \item \textbf{Certified 4-step box enclosure for the 3-disc union area $\tilde{A}_3 := |U|/\pi$:} On any cell $[\sigma_0, \sigma_1] \times [\tilde{\tau}_0, \tilde{\tau}_1] \times [\theta_0, \theta_1]$ satisfying $\sigma_0 \ge 1$ and $\arccos_{\mathrm{hi}}(1/(2\sigma_1)) \le \theta_0 < \theta_1 \le \pi_{\mathrm{lo}} < \pi$ (guaranteeing every point of the cell lies strictly inside the unique-ordering domain $|z - y| > |z| > |y|$ because $\sigma \mapsto \arccos(1/(2\sigma))$ is increasing), let $r_{x,\mathrm{hi}} \ge \rho_x(\sigma_1, \tilde{\tau}_1)$ and $r_{z,\mathrm{hi}} \ge \rho_z(\sigma_1, \tilde{\tau}_1)$:
+  \begin{enumerate}
+    \item By set inclusion in the radii, $\tilde{A}_3(\rho_x, \rho_z, \sigma, \theta) \le \tilde{A}_3(r_{x,\mathrm{hi}}, r_{z,\mathrm{hi}}, \sigma, \theta)$.
+    \item Decompose $\tilde{A}_3(r_{x,\mathrm{hi}}, r_{z,\mathrm{hi}}, \sigma, \theta) = \tilde{A}_{2D}(r_{x,\mathrm{hi}}, r_{z,\mathrm{hi}}, \sigma) - \mathrm{Ov}(r_{x,\mathrm{hi}}, r_{z,\mathrm{hi}}, \sigma, \theta)$, where $\mathrm{Ov}(r_x, r_z, \sigma, \theta) := |(B(e_1, r_x) \setminus B(0, r_x)) \cap B(\sigma e^{i\theta}, r_z)|/\pi$. By (2), $\tilde{A}_{2D}(r_{x,\mathrm{hi}}, r_{z,\mathrm{hi}}, \sigma) \le \tilde{A}_{2D}(r_{x,\mathrm{hi}}, r_{z,\mathrm{hi}}, \sigma_1)$.
+    \item On every circle $\partial B(0, \rho)$ ($\rho \ge r_x$), $(B(e_1, r_x) \setminus B(0, r_x)) \cap \partial B(0, \rho) = B(e_1, r_x) \cap \partial B(0, \rho)$ is a single arc centered at $0$ (half-angle $< \pi/2$), while $B(\sigma e^{i\theta}, r_z) \cap \partial B(0, \rho)$ is centered at $\theta$. By circular-arc convolution monotonicity, $\mathrm{Ov}(r_{x,\mathrm{hi}}, r_{z,\mathrm{hi}}, \sigma, \theta)$ is nonincreasing in $\theta \in [0, \pi]$, so $\mathrm{Ov}(r_{x,\mathrm{hi}}, r_{z,\mathrm{hi}}, \sigma, \theta) \ge \mathrm{Ov}(r_{x,\mathrm{hi}}, r_{z,\mathrm{hi}}, \sigma, \theta_1)$.
+    \item With midpoint $\sigma_m = (\sigma_0 + \sigma_1)/2$ and half-width $\Delta_\sigma = (\sigma_1 - \sigma_0)/2$, $B(\sigma_m e^{i\theta_1}, r_{z,\mathrm{hi}} - \Delta_\sigma) \subset B(\sigma e^{i\theta_1}, r_{z,\mathrm{hi}})$ for all $\sigma \in [\sigma_0, \sigma_1]$. Shrinking further by the center-rounding tolerance $\varepsilon_z$ and applying \texttt{strip\_3disc\_blossom\_ov\_lo} (vertical strips on $x \ge 1/2$ clipped by disjoint upper/lower Cauchy--Schwarz exterior tangent half-planes of $B(0, r_{x,\mathrm{hi}})$) yields $\mathrm{ov}_{\mathrm{lo}} \le \mathrm{Ov}$, hence $\tilde{A}_3 \le \tilde{A}_{2D,\mathrm{hi}} - \mathrm{ov}_{\mathrm{lo}}$ uniformly across the entire 3D cell.
+  \end{enumerate}
+  \item Substituting $\tau = r \tilde{\tau}$, $d\tau = r\,d\tilde{\tau}$, $dy = 2\pi r\,dr$, $dz = r^2 \sigma\,d\sigma\,d\theta$, and $\int_0^\infty 2\pi r^4 e^{-\pi \tilde{A}_3 r^2}\,dr = \frac{3}{4\pi}\tilde{A}_3^{-5/2}$ into Lemma~\ref{lem:depois} gives the additive blossom lower bound (with $\pm\theta$ symmetry factor $2$):
+  \[
+    C_{\mathrm{blossom}} \ge \frac{3}{2\pi} \int_1^\infty \int_0^\infty \int_{\arccos(1/(2\sigma))}^\pi \sigma\,\tilde{A}_3(\rho_x, \rho_z, \sigma, \theta)^{-5/2}\,d\theta\,d\tilde{\tau}\,d\sigma.
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Emptiness of $r U$ guarantees $R_x^{\mathrm{out}}, R_y^{\mathrm{out}} > \rho_x r \ge \sigma r$ and $R_z^{\mathrm{out}} > \rho_z r \ge \sigma r$, so $T \in \mathcal{T}_{\mathrm{SL3}}(\Pi)$, Lemma~\ref{lem:sl3}(2) applies ($r_z = \sigma r$ identically, justifying the $-a\sigma$ term in $\rho_z$), and the max/min branches invert $\Phi(d, r_u) > (Y_u + \tilde{\tau}) r$ (with $\Phi$ from Lemma~\ref{lem:edmonds}).
+(2) Monotonicity of $\rho_x, \rho_z$ follows since both branches of $2 Y_z(\sigma) - a\sigma = \min(\sigma - a, (1 + b_0 - a)\sigma)$ have strictly positive slope ($1$ and $1 + b_0 - a > 1 - a > 0$). For $\tilde{A}_{2D} = \pi^{-1}(|B_1 \cup B_2| + |B_3 \setminus B_1|)$, increasing $\sigma$ or $r_z$ cannot decrease $\tilde{A}_{2D}$, and $\pi\,\partial_{r_x}\tilde{A}_{2D} = 2\,\mathrm{Len}(S_1 \setminus B_2) - \mathrm{Len}(S_1 \cap B_3)$, where $S_1 = \partial B(0, r_x)$. Because the radical line of $B(0, r_x)$ and $B(e_1, r_x)$ is $\{x = 1/2\}$, all of $S_1$ with $w_1 < 1/2$ (in particular the entire left semicircle $w_1 \le 0$) lies outside $B_2$, so $2\,\mathrm{Len}(S_1 \setminus B_2) \ge 2\pi r_x = \mathrm{Len}(S_1) \ge \mathrm{Len}(S_1 \cap B_3)$, proving $\partial_{r_x}\tilde{A}_{2D} \ge 0$.
+(3) and (4) follow from the four steps above and Lemma~\ref{lem:depois}. Additivity of $C_{\mathrm{blossom}}$ onto $\mathbb{E}^0[y_0]$ with zero double counting is a direct consequence of joint LP dual feasibility (Lemma~\ref{lem:edmonds}), pairwise disjointness of $\mathcal{T}_{\mathrm{SL3}}$ (Lemma~\ref{lem:sl3}(1)), and the weak-duality decomposition (Lemma~\ref{lem:depois}): every finite matching edge $e \in M$ is charged $y_u + y_q + \sum_{T : e \in \delta(T)} z_T \le |e|$, and the sum $\sum_v y_v + \sum_T z_T$ passes to the sum of the 1-point and 3-point Palm expectations independently of how $\mathbb{E}^0[y_0]$ is lower-bounded.
+\end{proof}
+
+\section{Zero-Float Implementation, Interpolation Rules, and Audited Repairs}
+
+The standalone verifier \texttt{certify\_113a\_blossom.py} implements Lemmas~\ref{lem:capped}--\ref{lem:blossom} in pure Python \texttt{int} and \texttt{fractions.Fraction} arithmetic (scale $S = 10^{15}$, zero \texttt{float}, zero \texttt{math}, zero \texttt{assert}):
+\begin{itemize}
+  \item \textbf{Certified Machin $\pi$ bracket (width $< 10^{-46}$ from 66/65 alternating Taylor terms):}
+  \begin{align*}
+    \pi_{\mathrm{lo}} &= \texttt{\seqsplit{3.14159265358979323846264338327950288419716939928768}}, \\
+    \pi_{\mathrm{hi}} &= \texttt{\seqsplit{3.14159265358979323846264338327950288419716939937850}}.
+  \end{align*}
+  \item \textbf{Between-node interval enclosures and unconditional table verification:} Every invocation runs \texttt{verify\_asin\_table}, \texttt{verify\_cos\_table}, and \texttt{verify\_halfpow\_table} (checking both monotonicity/endpoint invariants and per-node exact integer inequalities). Between knots: (i) convex decreasing $f_{p/2}(y) = (1+y)^{-p/2}$ ($p \in \{5, 7, 9\}$) uses secant chords for upper bounds and left-knot tangent slopes $-M_k$ for lower bounds (falling back to exact integer \texttt{isqrt} beyond the table); (ii) convex increasing $\arcsin$ on $[0, 1/2]$ uses left-knot tangents for lower bounds and secants for upper bounds; (iii) $\cos$ on $[0, \pi_{\mathrm{hi}}]$ uses linear interpolation minus/plus the exact quadratic Taylor remainder $h^2/8$ (with $|\cos''| \le 1$), while \texttt{cos\_ub\_monotone} is nonincreasing on $[0, \pi_{\mathrm{hi}}]$; and (iv) \texttt{cos\_sin\_exact\_fp} enforces $0 \le \theta_{\mathrm{fp}} \le \lfloor \pi S \rfloor$ so $\sin\theta \ge 0$ unconditionally.
+  \item \textbf{Gate-1 hostile-audit repairs:} (i) \texttt{D\_cap\_hi} computes $d_{\mathrm{lo}}^2 = s_{1,\mathrm{fp}}^2 + S^2 - 2 s_{1,\mathrm{fp}} \cos_{\mathrm{hi}}$ at exact $S^2$ scale (fixing a prior \texttt{/ S} typo); (ii) \texttt{M3\_hi} enforces full $S^1$ wrap-around lower arcs on all three pairs $(1,2)$, $(2,3)$, $(1,3)$ clamped at $\pi_{\mathrm{lo}}$; (iii) \texttt{I\_base\_hi} and \texttt{I\_cut\_lo} compute exact ceilings/floors of the ideal-cell radial average $(s_a + s_b)/2$; (iv) \texttt{\seqsplit{select\_optimal\_bonf3\_coeffs}} enforces $c_2 \ge 0, c_3 \ge 0$ explicitly; and (v) \texttt{\seqsplit{verify\_asin\_table}}/\texttt{\seqsplit{verify\_cos\_table}} verify interior nodes against exact rational/series values.
+\end{itemize}
+
+\begin{table}[ht]
+\centering\small
+\caption{Certified zero-float component breakdown at $a = 17/20$, $b_0 = 1/2$ (Python 3.12.13, Apple Silicon \texttt{arm64}, macOS 26.6.2, single thread, \texttt{python3 -B -O -I -S -W error}, $143.65\text{ s}$ real, $37.31\text{ MB}$ peak RSS). The right column estimates the constructed dual only (not $C_{113a} \approx 0.3104$). Display rows are rounded independently to 10--12 digits.}
+\label{tab:breakdown}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Component & Certified Bound & Dual Cont.\ / 48k MC \\
+\midrule
+$I_{\mathrm{main}}(1/2)$ (lower bound, $n = 6{,}000$) & $0.157717058442$ & -- \\
+$I_{\mathrm{base}}(1/2)$ (upper bound, $900 \times (640+90)$) & $0.062895907860$ & -- \\
+$I_{\mathrm{cut}}(1/2)$ (lower bound, $113{,}569$ pos.\ boxes) & $0.001537008466$ & -- \\
+$I_{\mathrm{bonf3}}(1/2)$ (lower bound, $36/36$ slices, $K \in [5, 14]$) & $0.006253204624$ & -- \\
+\midrule
+Capped vertex base: $\frac{1}{4}(1 + I_{\mathrm{main}} - I_{\mathrm{base}})$ & $\ge 0.2737052876$ & $0.2737996$ (cont.) \\
+With 3-disc overlap ($+\frac{1}{4}I_{\mathrm{cut}} = +0.0003842521$) & $\ge 0.2740895397$ & -- \\
+With 3rd-order Bonferroni ($+\frac{1}{4}I_{\mathrm{bonf3}} = +0.0015633011$) & $\ge 0.2756528409$ & $0.2768212 \pm 0.000720$ \\
+2D/3D SL3 blossom ($82{,}328$ hot + $5{,}632$ tail cells) & $\ge +0.0007578795$ & $0.0008405 \pm 0.000032$ \\
+\textbf{Total certified lower bound on $C_{113a}$} & $\mathbf{\ge 0.2764107204}$ & $0.2776617 \pm 0.000716$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Reproducibility, Diagnostics, and File Digests}
+
+Mathematical soundness rests entirely on Lemmas~\ref{lem:capped}--\ref{lem:blossom} and the exact integer/\texttt{Fraction} arithmetic of \texttt{certify\_113a\_blossom.py}; the controls and empirical checks below serve solely as implementation diagnostics. Running \texttt{python3 -B -O -I -S -W error certify\_113a\_blossom.py} (Python 3.12.13, stdlib only) passes the AST zero-float gate ($0$ violations, $0$ \texttt{assert} nodes), certifies the exact rational $C_{\mathrm{total,lo}} \ge 0.27641072045034558830 > 2764/10000$ ($1{,}111$-digit numerator / $1{,}112$-digit denominator), writes \texttt{witness\_113a\_blossom.json} (containing the full exact numerator/denominator, SHA-256 digests, and all $36$ per-slice Bonferroni $(K_{\mathrm{hi}}, c_2, c_3, M_{2,\mathrm{lo}}, M_{3,\mathrm{hi}})$ records), passes $2/2$ positive baseline controls (\texttt{empty\_geometry\_guards}, \texttt{coarse\_baseline\_pass}), and rejects $15/15$ fault-isolated, label-matched planted-error negative controls: (1) \texttt{raise\_target} ($0.2780$), (2) \texttt{two\_blossom\_crossing} (brute-forced 6-point cloud), (3) \texttt{overlapping\_blossom}, (4) \texttt{bad\_a}, (5) \texttt{bad\_b0}, (6) \texttt{neg\_grid} (\texttt{nx\_base = -1} under \texttt{-O}), (7) \texttt{flip\_cut\_sign} ($v_{\mathrm{lo}} > B_{0,\mathrm{hi}}$), (8)--(10) corrupted \texttt{f52}, \texttt{f72}, \texttt{f92} tables, (11) \texttt{corrupt\_asin\_table}, (12) \texttt{corrupt\_cos\_table} (order-preserving $-50$ shift on both bounds), (13) \texttt{corrupt\_packing\_cap} ($K_{\mathrm{hi}} = 1$), (14) \texttt{corrupt\_bonf3\_poly}, and (15) \texttt{cos\_sin\_exact\_gt\_pi} ($\lceil\pi S\rceil > \lfloor\pi S\rfloor$). Running \texttt{python3 -B -W error audit\_113a\_blossom.py} (and with \texttt{-O}) independently re-verifies the exact witness rational and SHA-256 digests, all $36$ witness Bonferroni polynomials, exact zero-slack integer half-power inequalities, all geometric helpers, $561$ finite 2D clouds ($17{,}723$ edges, $3{,}672$ both-positive crossing edges, $0$ violations), and the $48{,}000$-vertex torus MC check.
+
+\begin{itemize}
+  \item \texttt{certify\_113a\_blossom.py} SHA-256: \texttt{\seqsplit{020739f4fc6f4a462926bc9cb21e6f796ea789716987713b916a0fd9c4347d60}}
+  \item \texttt{audit\_113a\_blossom.py} SHA-256: \texttt{\seqsplit{60e92cd2cc95359e0707c6b7cffbacc636e3386066add8d804d67945a976a557}}
+  \item \texttt{witness\_113a\_blossom.json} SHA-256: \texttt{\seqsplit{52aae26afdfe7422b682a488c2e30e1ae309f1765eb6d8b74ba243d1bb20d4ef}}
+  \item Exact rational $C_{\mathrm{total,lo}}$ string SHA-256: \texttt{\seqsplit{f68ab63fad802578d8a5d105207cfd646f79d3809c5c901a4fc4802d8effd1ba}}
+\end{itemize}
+
+\begin{thebibliography}{10}
+\bibitem{BvR1990} D.~Bertsimas and G.~van~Ryzin, \emph{An asymptotic determination of the minimum spanning tree and minimum matching constants in geometrical probability}, Oper.\ Res.\ Lett.\ \textbf{9} (1990), 223--231.
+\bibitem{BP1989} E.~Boros and A.~Pr\'ekopa, \emph{Closed form two-sided bounds for probabilities that at least $r$ and exactly $r$ out of $n$ events occur}, Math.\ Oper.\ Res.\ \textbf{14} (1989), 317--342.
+\bibitem{Edm1965} J.~Edmonds, \emph{Maximum matching and a polyhedron with $0,1$-vertices}, J.\ Res.\ Natl.\ Bur.\ Stand.\ B \textbf{69} (1965), 125--130.
+\bibitem{Eri2026-MM} L.~Eriksson, \emph{Two bounds for Papadimitriou's matching constant and the cost of recursive straight-line partitions}, AIRR.SCIENCE, 23 December 2026, \url{https://airr.science/papers/ARR-2026-1R91C8S60G8JX89C/}.
+\bibitem{Few1955} L.~Few, \emph{The shortest path and the shortest road through $n$ points}, Mathematika \textbf{2} (1955), 141--144.
+\bibitem{LP2017} G.~Last and M.~Penrose, \emph{Lectures on the Poisson Process}, IMS Textbooks, Cambridge University Press, 2017.
+\bibitem{Pap1977} C.~H.~Papadimitriou, \emph{The probabilistic analysis of matching heuristics}, Proc.\ 15th Annual Allerton Conference on Communication, Control, and Computing (1977; published 1978), 368--378.
+\bibitem{Rhe1993} W.~T.~Rhee, \emph{A matching problem and subadditive Euclidean functionals}, Ann.\ Appl.\ Probab.\ \textbf{3} (1993), 794--801.
+\bibitem{Ste1981} J.~M.~Steele, \emph{Subadditive Euclidean functionals and nonlinear growth in geometric probability}, Ann.\ Probab.\ \textbf{9} (1981), 365--376.
+\bibitem{Yuk1998} J.~E.~Yukich, \emph{Probability Theory of Classical Euclidean Optimization Problems}, Lecture Notes in Math.\ \textbf{1675}, Springer, Berlin, 1998.
+\end{thebibliography}
+
+\end{document}
